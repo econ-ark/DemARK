@@ -1,6 +1,6 @@
 ---
 title: DemARK
-description: Twenty-two worked demonstrations of heterogeneous-agent consumption and saving models, built on HARK
+description: Twenty-one worked demonstrations of heterogeneous-agent consumption and saving models, built on HARK
 site:
   # The rails are position:fixed and overlay the margins, which landing blocks run underneath
   # rather than around. Only the outline is dropped here: hide_toc would take the contents out of
@@ -15,11 +15,11 @@ site:
 
 # Models you can open and change
 
-Twenty-two notebooks that build consumption and saving models one assumption at a time, from a
+Twenty-one notebooks that build consumption and saving models one assumption at a time, from a
 two-period problem to a life cycle with uninsurable risk.
 
 {button}`Start with Keynes, Friedman, Modigliani <./keynesfriedmanmodigliani/>`
-{button}`See all twenty-two <#start-here>`
+{button}`See all twenty-one <#start-here>`
 
 +++ { "class": "ark-section col-body-outset" }
 
@@ -75,7 +75,7 @@ Income risk enters and the consumption function stops being a straight line.
 Income and spending over a working life, set beside what households are measured doing.
 
 <!-- Three columns from the medium breakpoint up, not two. A group of three in a two-column grid
-     leaves the third card alone on a row, which the six-card group below never does. -->
+     leaves the third card alone on a row. -->
 ::::{grid} 1 1 3 3
 
 :::{card}
@@ -109,7 +109,9 @@ What perfect foresight implies for how much is put aside.
 
 Income a household cannot insure, and limits on what it can borrow against.
 
-::::{grid} 1 1 2 3
+<!-- Three columns from the medium breakpoint up as well. Five cards in a two-column grid leave the
+     fifth alone on a row; in three they make a row of three and a row of two. -->
+::::{grid} 1 1 3 3
 
 :::{card}
 :link: ./mpc-out-of-credit-vs-mpc-out-of-income/
@@ -130,13 +132,6 @@ What happens to the consumption function when borrowing gets harder.
 **The persistent shock model**
 ^^^
 What a household expects its income to be, when shocks do not wash out.
-:::
-
-:::{card}
-:link: ./tractablebufferstock-interactive/
-**The tractable buffer stock model**
-^^^
-Labor income risk in a model simple enough to move by hand, parameters exposed.
 :::
 
 :::{card}
