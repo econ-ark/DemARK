@@ -36,3 +36,42 @@ jobs:
         shell: bash -l {0}
         run: |
           python -m pytest -n auto --dist=loadfile --nbval-lax --nbval-cell-timeout=12000 --ignore=notebooks/Chinese-Growth.ipynb --ignore=notebooks/Harmenberg-Aggregation.ipynb notebooks/
+
+  # GitHub emails a scheduled run's failure to one account only, whoever last enabled this workflow
+  # or changed its schedule. So when the build of main fails, this job opens an issue mentioning
+  # everyone in NOTIFY, or comments on the one already open, and closes it once the build passes.
+  notify:
+    needs: build
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NOTIFY: "@mnwhite @llorracc @alanlujan91"
+      TITLE: The build of main is failing
+      RESULT: ${{ needs.build.result }}
+      WHICH: ${{ github.event_name == 'schedule' && 'nightly' || 'post-merge' }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open, update or close the build-failure issue
+        run: |
+          open=$(gh issue list --state open --limit 500 --json number,title \
+                   --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n 1)
+          day=$(date -u +%Y-%m-%d)
+          sha=${GITHUB_SHA:0:7}
+          if [ "$RESULT" = failure ]; then
+            jobs=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" \
+                     --jq '.jobs[] | select(.name | startswith("build")) | "- \(.name): \(.conclusion)"')
+            body=$(printf '%s: the %s build of main failed on %s, at %s.\n\n%s\n\n%s\n' \
+                     "$NOTIFY" "$WHICH" "$day" "$sha" "$jobs" "$RUN_URL")
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body "$body"
+            else
+              gh issue create --title "$TITLE" --body "$body"
+            fi
+          elif [ "$RESULT" = success ] && [ -n "$open" ]; then
+            gh issue close "$open" --comment "The $WHICH build of main passed again on $day, at $sha: $RUN_URL"
+          fi
